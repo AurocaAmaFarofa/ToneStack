@@ -14,25 +14,13 @@
 // Notas tocadas no mesmo `start` soam juntas (viram um acorde).
 // ---------------------------------------------------------------
 export const TEST_RIFF = [
-  // E5 (Mi) no segundo 0
-  { freq: 82.41, start: 0 }, // E2
-  { freq: 123.47, start: 0 }, // B2
-  { freq: 164.81, start: 0 }, // E3
-
-  // A5 (Lá) no segundo 1
-  { freq: 110.0, start: 1 }, // A2
-  { freq: 164.81, start: 1 }, // E3
-  { freq: 220.0, start: 1 }, // A3
-
-  // D5 (Ré) no segundo 2
-  { freq: 146.83, start: 2 }, // D3
-  { freq: 220.0, start: 2 }, // A3
-  { freq: 293.66, start: 2 }, // D4
-
-  // E5 (Mi) de novo no segundo 3
-  { freq: 82.41, start: 3 }, // E2
-  { freq: 123.47, start: 3 }, // B2
-  { freq: 164.81, start: 3 }, // E3
+  { freq: 82.41, start: 0.0 }, // E2
+  { freq: 82.41, start: 0.5 }, // E2
+  { freq: 98.0, start: 1.0 }, // G2
+  { freq: 110.0, start: 1.5 }, // A2
+  { freq: 82.41, start: 2.0 }, // E2
+  { freq: 146.83, start: 2.5 }, // D3
+  { freq: 123.47, start: 3.0 }, // B2
 ]
 
 // ---------------------------------------------------------------

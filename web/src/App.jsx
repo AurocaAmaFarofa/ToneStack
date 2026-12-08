@@ -44,9 +44,7 @@ function App() {
       ctxRef.current = ctx
       ampRef.current = createAmpChain(ctx)
       bufferRef.current = createTestRiffBuffer(ctx)
-      const analyser = ctx.createAnalyser()
-      analyser.fftSize = 2048
-      analyserRef.current = analyser // usa o analyser que criamos
+      analyserRef.current = ampRef.current.analyser
       applyParams(params, bypass)
     }
     return ctxRef.current
@@ -87,7 +85,6 @@ function App() {
     src.buffer = bufferRef.current
     src.loop = true
     src.connect(ampRef.current.input)
-    src.connect(analyserRef.current) // conecta com o analyser atual
     src.start()
     sourceRef.current = src
     setPlaying(true)
@@ -112,8 +109,6 @@ function App() {
   function drawWave() {
     const canvas = canvasRef.current // pega a canva atual do site
     const analyser = analyserRef.current // faz a mesma coisa do canva aqui
-
-    console.log(analyser)
 
     if (!canvas || !analyser) return
 
@@ -217,7 +212,7 @@ function App() {
         label="Master"
         value={params.master}
         min={0}
-        max={0.2}
+        max={3}
         step={0.01}
         onChange={set('master')}
       />
