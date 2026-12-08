@@ -37,6 +37,12 @@ export function createAmpChain(ctx) {
   treble.type = 'highshelf'
   treble.frequency.value = 3200
 
+  const delay = ctx.createDelay()
+  delay.delayTime.value = 0.1 // segundos
+
+  const feedback = ctx.createGain()
+  feedback.gain.value = 0.6
+
   const master = ctx.createGain()
   const analyser = ctx.createAnalyser()
   analyser.fftSize = 2048
@@ -47,8 +53,12 @@ export function createAmpChain(ctx) {
   bass.connect(mid)
   mid.connect(treble)
   treble.connect(master)
+  treble.connect(delay)
+  delay.connect(master)
   master.connect(analyser)
   analyser.connect(ctx.destination)
+  delay.connect(feedback)
+  feedback.connect(delay)
 
   let bypassed = false
   input.connect(drive)
@@ -72,6 +82,9 @@ export function createAmpChain(ctx) {
     },
     setMaster(v) {
       master.gain.value = v
+    },
+    setDelayTime(v) {
+      delay.delayTime.value = v
     },
     setBypass(on) {
       if (on === bypassed) return
