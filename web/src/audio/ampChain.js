@@ -24,6 +24,9 @@ export function createAmpChain(ctx) {
   const postGain = ctx.createGain()
   postGain.gain.value = 0.3
 
+  const mixGain = ctx.createGain()
+  mixGain.gain.value = 1
+
   const bass = ctx.createBiquadFilter()
   bass.type = 'lowshelf'
   bass.frequency.value = 120
@@ -54,7 +57,8 @@ export function createAmpChain(ctx) {
   mid.connect(treble)
   treble.connect(master)
   treble.connect(delay)
-  delay.connect(master)
+  delay.connect(mixGain)
+  mixGain.connect(master)
   master.connect(analyser)
   analyser.connect(ctx.destination)
   delay.connect(feedback)
@@ -83,8 +87,14 @@ export function createAmpChain(ctx) {
     setMaster(v) {
       master.gain.value = v
     },
-    setDelayTime(v) {
+    setMix(v) {
+      mixGain.gain.value = v
+    },
+    setMixDelayTime(v) {
       delay.delayTime.value = v
+    },
+    setMixDelayFeedback(v) {
+      feedback.gain.value = v
     },
     setBypass(on) {
       if (on === bypassed) return

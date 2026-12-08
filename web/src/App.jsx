@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { createAmpChain } from './audio/ampChain'
 import { createTestRiffBuffer } from './audio/testSignal'
 
-const DEFAULTS = { drive: 30, bass: 0, mid: 0, treble: 0, master: 0.1 }
+const DEFAULTS = {
+  drive: 0,
+  bass: 0,
+  mid: 0,
+  treble: 0,
+  master: 0.1,
+  mix: 0,
+  delayTime: 0,
+  delayFeedback: 0,
+}
 
 function Knob({ label, value, min, max, step, unit = '', onChange }) {
   return (
@@ -59,6 +68,9 @@ function App() {
     amp.setTreble(p.treble)
     amp.setMaster(p.master)
     amp.setBypass(bp)
+    amp.setMix(p.mix)
+    amp.setMixDelayTime(p.delayTime)
+    amp.setMixDelayFeedback(p.delayFeedback)
   }
 
   useEffect(() => {
@@ -215,6 +227,33 @@ function App() {
         max={3}
         step={0.01}
         onChange={set('master')}
+      />
+      <Knob
+        label="Mix Delay"
+        value={params.mix}
+        min={0}
+        max={1}
+        step={0.01}
+        unit=" s"
+        onChange={set('mix')}
+      />
+      <Knob
+        label="Delay Time"
+        value={params.delayTime}
+        min={0}
+        max={1}
+        step={0.01}
+        unit=" s"
+        onChange={set('delayTime')}
+      />
+      <Knob
+        label="Delay Feedback"
+        value={params.delayFeedback}
+        min={0}
+        max={1}
+        step={0.01}
+        unit=" s"
+        onChange={set('delayFeedback')}
       />
       <button onClick={() => setParams(DEFAULTS)}>Resetar</button>
       <div
