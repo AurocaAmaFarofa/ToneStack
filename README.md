@@ -1,14 +1,15 @@
 # Tonestack
 
-Um amplificador de guitarra no navegador. A ideia é simples: com a ajuda de um conector para o computador, você pluga a guitarra e ouve o som saindo pelo fone.
+Uma pedalboard de guitarra no computador. Você pluga a guitarra, o som passa por pedais programados neste projeto, na ordem que você escolher, e sai pelo fone.
 
-A proposta inicial é fazer o aplicativo web e, depois, evoluir para uma interface própria, bem simples.
+O objetivo é ter um aplicativo fora do navegador processando o som, controlado por uma tela no navegador. Hoje ainda é tudo no navegador. O plano completo está no [ROADMAP.md](ROADMAP.md).
 
 ## Estado atual
 
 Hoje o app tem:
 
 - **Knobs de regulagem**, para ajustar o som.
+- **Pedal de delay**, com Time, Feedback e Mix.
 - **Notas artificiais**, já que a guitarra ainda não está conectada ao computador.
 
 As notas de teste estão definidas em `TEST_RIFF` (`web/src/audio/testSignal.js`). Cada nota é gerada pela função `pluck()`, que usa o algoritmo **Karplus-Strong** para simular uma palhetada.
@@ -21,11 +22,9 @@ A função `createTestRiffBuffer()` gera o áudio de cada nota da lista e junta 
 
 Falta um conector para ligar a guitarra ao computador. Enquanto isso, o app usa as notas artificiais.
 
-### Processar o som de verdade (C++ / Rust + WebAssembly)
+### Motor de áudio nativo (Rust ou C++)
 
-Para processar o som real da guitarra, a ideia é aprender mais pra frente **C++** ou **Rust**. Com eles, dá para compilar o código para **WebAssembly**, que roda no navegador com desempenho próximo ao nativo.
-
-Acredito que esse seja o caminho para tratar o áudio da guitarra de verdade, mas ainda vamos confirmar isso ao longo do aprendizado.
+Mais pra frente, o processamento do som sai do navegador e vai para um programa próprio, em **Rust** ou **C++**, para ter menos atraso entre a palhetada e o som. O navegador continua como painel de controle.
 
 ## Como rodar
 

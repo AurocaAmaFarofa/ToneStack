@@ -46,6 +46,9 @@ export function createAmpChain(ctx) {
   const feedback = ctx.createGain()
   feedback.gain.value = 0.6
 
+  const delaySend = ctx.createGain()
+  delaySend.gain.value = 1
+
   const master = ctx.createGain()
   const analyser = ctx.createAnalyser()
   analyser.fftSize = 2048
@@ -56,9 +59,13 @@ export function createAmpChain(ctx) {
   bass.connect(mid)
   mid.connect(treble)
   treble.connect(master)
-  treble.connect(delay)
+
+  // Delay pedal
+  treble.connect(delaySend)
+  delaySend.connect(delay)
   delay.connect(mixGain)
   mixGain.connect(master)
+
   master.connect(analyser)
   analyser.connect(ctx.destination)
   delay.connect(feedback)
@@ -101,6 +108,9 @@ export function createAmpChain(ctx) {
       input.disconnect()
       input.connect(on ? master : drive)
       bypassed = on
+    },
+    setDelayOn(on) {
+      delaySend.gain.value = on
     },
   }
 }

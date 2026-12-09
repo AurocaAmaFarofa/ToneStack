@@ -43,6 +43,7 @@ function App() {
 
   const [params, setParams] = useState(DEFAULTS)
   const [bypass, setBypass] = useState(false)
+  const [delayOn, setDelayOn] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [sourceName, setSourceName] = useState('Riff de teste')
 
@@ -68,6 +69,7 @@ function App() {
     amp.setTreble(p.treble)
     amp.setMaster(p.master)
     amp.setBypass(bp)
+    amp.setDelayOn(delayOn)
     amp.setMix(p.mix)
     amp.setMixDelayTime(p.delayTime)
     amp.setMixDelayFeedback(p.delayFeedback)
@@ -75,7 +77,7 @@ function App() {
 
   useEffect(() => {
     applyParams(params, bypass)
-  }, [params, bypass])
+  }, [params, bypass, delayOn])
 
   useEffect(() => {
     if (!playing) return
@@ -182,6 +184,14 @@ function App() {
             onChange={(e) => setBypass(e.target.checked)}
           />{' '}
           Bypass (som limpo)
+        </label>
+        <label>
+          <span>{delayOn ? 'Delay ligado' : 'Delay desligado'}</span>
+          <input
+            type="checkbox"
+            checked={delayOn}
+            onChange={(e) => setDelayOn(e.target.checked)}
+          />
         </label>
       </p>
       <h3>Amp</h3>
