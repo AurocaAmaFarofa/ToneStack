@@ -2,7 +2,7 @@
 
 Uma pedalboard de guitarra no computador. Você pluga a guitarra, o som passa por pedais programados neste projeto, na ordem que você escolher, e sai pelo fone.
 
-O objetivo é ter um aplicativo fora do navegador processando o som, controlado por uma tela no navegador. Hoje ainda é tudo no navegador. O plano completo está no [ROADMAP.md](ROADMAP.md).
+O objetivo é ter um aplicativo fora do navegador processando o som, controlado por uma tela no navegador. Hoje ainda é tudo no navegador.
 
 ## Estado atual
 

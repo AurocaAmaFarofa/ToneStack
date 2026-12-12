@@ -91,14 +91,19 @@ function App() {
     setPlaying(false)
   }
 
+  /* Funcionamento com uma guitarra real
+    Guitarra -> Pc -> MediaStream = getUserMedia() -> MediaStreamAudioSourceNode -> AmpChain
+  */
+
   async function play() {
     const ctx = ensureAudio()
     await ctx.resume()
     stop()
-    const src = ctx.createBufferSource()
-    src.buffer = bufferRef.current
+    const src = ctx.createBufferSource() // aqui é armazenado o buffer da função do karplus-strong
+    src.buffer = bufferRef.current // bufferRef.current guarda o audio que será reproduzido,
+    // o src.buffer é onde armazenamos esse audio
     src.loop = true
-    src.connect(ampRef.current.input)
+    src.connect(ampRef.current.input) // src.connect é onde enviamos o audio para a cadeia de amplificação
     src.start()
     sourceRef.current = src
     setPlaying(true)

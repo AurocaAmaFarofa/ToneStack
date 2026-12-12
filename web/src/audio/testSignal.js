@@ -68,11 +68,12 @@ export function pluck(out, sampleRate, freq, start, duration) {
 // ---------------------------------------------------------------
 export function createTestRiffBuffer(ctx, notes = TEST_RIFF, seconds = 4) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate)
-  const data = buffer.getChannelData(0) // as amostras do canal 0 (mono)
+  // const buffer é onde contem o audio sintetizado
+  const data = buffer.getChannelData(0) // as amostras do canal 0 (mono) onde o som é escrito
 
   for (const note of notes) {
-    pluck(data, ctx.sampleRate, note.freq, note.start, 1.0)
+    pluck(data, ctx.sampleRate, note.freq, note.start, 1.0) // sintetiza cada nota com o karplus-strong
   }
 
-  return buffer
+  return buffer // é retornado para o app.jsx
 }
