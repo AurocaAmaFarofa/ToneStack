@@ -10,11 +10,43 @@ void pluck(std::vector<float>& out, double amostrasporsegundo, double frequencia
 
 double gerarRandom(double min, double max);
 
-void escreverWav();
+// FUnções que escrevem em little-endian
+
+static void write_u16(FILE* f, uint32_t v){
+    uint8_t b[2] = {
+        uint8_t(v & 0xFF), uint8_t((v >> 8) & 0xFF)
+    }; 
+    // aqui escrevemos em cada 8 bits uma das letras que foram passadas na função 
+    // seguindo o padrão do byte menos significativo primeiro
+    std::fwrite(b, 1, 2, f); // aqui colocamos elas no arquivo
+}
+
+static void write_u32(FILE* f, uint32_t v){
+    uint8_t b[4] = {
+        uint8_t(v & 0xFF), uint8_t((v >> 8) & 0xFF),
+        uint8_t((v >> 16) & 0xFF), uint8_t((v >> 24) & 0xFF)
+    }; 
+    // aqui escrevemos em cada 8 bits uma das letras que foram passadas na função 
+    // seguindo o padrão do byte menos significativo primeiro
+    std::fwrite(b, 1, 4, f); // aqui colocamos elas no arquivo
+}
+
+void escreverWav(const char* path, const std::vector<int16_t>& samples, uint32_t sampleRate, uint16_t channels);
+
+std::vector<int16_t> paraInt16(const std::vector<float>& in) {
+    std::vector<int16_t> out(in.size());
+    for (size_t i = 0; i < in.size(); i++) {
+        float v = std::clamp(in[i], -1.0f, 1.0f);
+        out[i] = static_cast<int16_t>(v * 32767);
+    }
+    return out;
+}
 
 int main() {
-    std::vector<float> amostras(44100, 0.0f);
-    pluck(amostras, 44100, 220, 0, 1);
+    std::vector<float> amostras(44100 * 2, 0.0f);   // 2 segundos
+    pluck(amostras, 44100, 220, 0, 2);               // nota 220 Hz, começa em 0s, dura 2s
+    escreverWav("pluck.wav", paraInt16(amostras), 44100, 1);
+    std::cout << "pluck.wav criado\n";
 }
 
 double gerarRandom(double min, double max){
@@ -25,10 +57,70 @@ double gerarRandom(double min, double max){
     return dis(gen);
 }
 
-void escreverWav(const char* path, const std::vector<float>& s, int sr) {
-    FILE* f = std::fopen(path, "wb");
-
+void escreverWav(const char* path, const std::vector<int16_t>& samples, uint32_t sampleRate, uint16_t channels) {
+    // Um arquivo .wav exige little-endian, ou seja -> o byte menos significativo vem primeiro
+    // O .wav tem que obrigatóriamente existir um cabeçalho com as informações do wav, em 44 bytes -> depois vem as amostras que geram o som
+    FILE* f = std::fopen(path, "wb"); // std::fopen é pra abrir o arquivo, path pra indicar o caminho com a variavel
+    // o "wb" significa write binary, pra escrever em binario
     
+    if (!f){
+        std::cout << "Falha ao acessar arquivo."; // a função "fopen" retorna false caso de erros
+        return;
+    }
+
+    // Como nosso arquivo de audio wav ele sera MONO, deve ser em 16-bit
+    const uint16_t btsPorSample = 16; // uint16_t é um tipo de tamanho fixo em arquivos binarios, como é binario o tamanho importa
+    const uint16_t blockAlign = channels * btsPorSample / 8; // Bytes por frame -> Frame é uma amostra de cada canal -> como nosso arquivo é um unico canal (16-bit) a conta fica
+    // 1 (mono) são 16 bits -> 1 x 16 / 8 -> resulta em 2
+    // no 2 (estéreo) o som é guardado pra... cada lado do fone basicamente.
+
+    const uint32_t byteRate = sampleRate * blockAlign; // Bytes por segundo -> nosso sample rate é de 44100, o blockAlign é 2, então temos 88200 bytes por segundo
+    const uint32_t dataSize = uint32_t(samples.size() * sizeof(int16_t)); // Tamanho total das amostras em bytes
+
+    // Agora escrevemos o cabeçalho
+    std::fwrite("RIFF", 1, 4, f); // aqui chamamos a função
+    // ao passarmos o "RIFF" que será um array de 5 bytes (R I F F \0) ele vira um ponteiro para a primeira letra "R"
+    //o segundo argumento passa que cada item ali ocupa exatamente 1 byte (tamanho exato de um char)
+    // o terceiro argumento passa a quantidade de bytes que queremos gravar
+    // o ultimo argumento é o ponteiro que está apontando para o nosso arquivo aberto atualmente na linha 31 (FILE* f = ...)
+    
+    /*
+        Formato de cabeçalho do arquivo WAV 
+        Offset (bytes)	Tamanho	Campo	Descrição / Exemplo comum
+        0 – 3	4 bytes	ChunkID	Texto "RIFF" em ASCII (0x52494646).
+        4 – 7	4 bytes	ChunkSize	Tamanho total do arquivo em bytes menos 8 (tamanho_total - 8).
+        8 – 11	4 bytes	Format	Texto "WAVE" em ASCII (0x57415645).
+        12 – 15	4 bytes	Subchunk1ID	Texto "fmt " (com espaço) em ASCII (0x666d7420).
+        16 – 19	4 bytes	Subchunk1Size	Tamanho do bloco fmt (geralmente 16 para PCM).
+        20 – 21	2 bytes	AudioFormat	Formato do áudio (1 = PCM linear; 3 = IEEE float).
+        22 – 23	2 bytes	NumChannels	Número de canais (1 = mono, 2 = estéreo).
+        24 – 27	4 bytes	SampleRate	Taxa de amostragem em Hz (ex.: 44100 ou 48000).
+        28 – 31	4 bytes	ByteRate	Bytes por segundo: SampleRate * NumChannels * BitsPerSample / 8.
+        32 – 33	2 bytes	BlockAlign	Bytes por amostra de todos os canais: NumChannels * BitsPerSample / 8.
+        34 – 35	2 bytes	BitsPerSample	Profundidade de bits por amostra (ex.: 8, 16, 24).
+        36 – 39	4 bytes	Subchunk2ID	Texto "data" em ASCII (0x64617461).
+        40 – 43	4 bytes	Subchunk2Size	Tamanho dos dados de áudio em bytes: NumSamples * NumChannels * BitsPerSample / 8.
+    */
+
+    write_u32(f, 36 + dataSize); // Aqui colocamos o tamanho do nosso arquivo final
+    std::fwrite("WAVE", 1, 4, f);
+
+    // aqui vamos escrever o formato de arquivo Chunk "fmt" (formato de audio)
+    std::fwrite("fmt ", 1, 4, f); // 12 - 15
+    write_u32(f, 16); // tamanho do chunck (PMC = 16) 16 - 19
+    write_u16(f, 1); // formato linear, PMC sem compressão 20 - 21
+    write_u16(f, channels); // numero de canais, no nosso caso mono (1) 22 - 23
+    write_u32(f, sampleRate); // Taxa de amostragem em Hz, no caso 44100 24-27
+    write_u32(f, byteRate); // Bytes por segundo 28 - 31
+    write_u16(f, blockAlign); // Bytes por amostra de todos os canais 32 - 33 
+    write_u16(f, btsPorSample); // Quantos bits por amostra (8, 16 ou 24) nosso caso é 16
+
+    // Agora o Chunck Data (As amostras do audio)
+    std::fwrite("data", 1, 4, f);
+    write_u32(f, dataSize);
+    for (int16_t s : samples) write_u16(f, uint16_t(s)); // escreve cada amostra de audio em bytes
+
+    std::fclose(f);
 }
 
 void pluck(std::vector<float>& out, double amostrasporsegundo, double frequencia, int comeco, int duracao) {
@@ -71,8 +163,5 @@ void pluck(std::vector<float>& out, double amostrasporsegundo, double frequencia
         buffer[idx] = 0.996 * 0.5 * (sample + buffer[proximo]);
         out[startIdxInt + i] += sample * 0.3;
         idx = proximo;
-        if (i < 20) {
-            std::cout << out[i] << "\n";   
-        }
     }
 }
