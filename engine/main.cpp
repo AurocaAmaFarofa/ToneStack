@@ -21,6 +21,20 @@ static void write_u16(FILE* f, uint32_t v){
     std::fwrite(b, 1, 2, f); // aqui colocamos elas no arquivo
 }
 
+static int curva_suave(std::vector<float>& sinal, int idx){
+    int proximo = (idx + 1) % sinal.size(); // Pega sempre o próximo sinal, e caso seja o último, pega o primeiro
+    return 0.5 * (sinal[idx] + sinal[proximo]); // Pega o valor do sinal atual e soma com o do próximo, e divide por 2, pra suavizar o sinal
+}
+
+void drive(std::vector<float>& sinal, float ganho){
+    // For pra pegar cada amostra do sinal e multiplicar a amostra pelo tanto do ganho, com um suavizador no final, pra não ficar cortado
+    // por que caso se fosse ao invés da função curva_suave(), teriamos que limitar o som entre -1 e 1, assim cortando o som.
+    for (size_t i = 0; i < sinal.size(); i++){
+        sinal[i] *= ganho;
+        sinal[i] = curva_suave(sinal, i);
+    }
+}
+
 static void write_u32(FILE* f, uint32_t v){
     uint8_t b[4] = {
         uint8_t(v & 0xFF), uint8_t((v >> 8) & 0xFF),
@@ -43,8 +57,12 @@ std::vector<int16_t> paraInt16(const std::vector<float>& in) {
 }
 
 int main() {
+    // Aqui na main é como se fosse varios pedais conectados, primeiro conecta o pluck pra gerar o som, depois conecta o drive
+    // E por conta que temos nas funcões o "&" no lugar onde colocamos as amostras, meio que isso faz com que a gente mude o
+    // valor original da variavel de função pra função, assim funcionando como se fossem pedais conectados.
     std::vector<float> amostras(44100 * 2, 0.0f);   // 2 segundos
     pluck(amostras, 44100, 220, 0, 2);               // nota 220 Hz, começa em 0s, dura 2s
+    drive(amostras, 2.0f);         // aplica drive com ganho 2.0
     escreverWav("pluck.wav", paraInt16(amostras), 44100, 1);
     std::cout << "pluck.wav criado\n";
 }
