@@ -85,11 +85,12 @@ int main() {
     // Aqui na main é como se fosse varios pedais conectados, primeiro conecta o pluck pra gerar o som, depois conecta o drive
     // E por conta que temos nas funcões o "&" no lugar onde colocamos as amostras, meio que isso faz com que a gente mude o
     // valor original da variavel de função pra função, assim funcionando como se fossem pedais conectados.
-    std::vector<float> amostras(44100 * 2, 0.0f); // 2 segundos
-    pluck(amostras, 44100, 165, 0, 2); // nota 165 Hz, começa em 0s, dura 2s
-    pluck(amostras, 44100, 110, 0, 2); // Segunda nota para o powerAcord com o mesmo inicio da primeira
+    const int duracao = 5; // segundos
+    std::vector<float> amostras(44100 * duracao, 0.0f); // 2 segundos
+    pluck(amostras, 44100, 165, 0, duracao); // nota 165 Hz, começa em 0s, dura 2s
+    pluck(amostras, 44100, 110, 0, duracao); // Segunda nota para o powerAcord com o mesmo inicio da primeira
     drive(amostras, 50.0f);         // aplica drive com ganho 2.0
-    delay(amostras, 44100, 0.3, 0.0f, 2.0f);
+    // delay(amostras, 44100, 0.3, 0.0f, 2.0f);
     escreverWav("pluck.wav", paraInt16(amostras), 44100, 1);
     std::cout << "pluck.wav criado\n";
 }
