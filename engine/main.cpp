@@ -21,17 +21,42 @@ static void write_u16(FILE* f, uint32_t v){
     std::fwrite(b, 1, 2, f); // aqui colocamos elas no arquivo
 }
 
-static int curva_suave(std::vector<float>& sinal, int idx){
-    int proximo = (idx + 1) % sinal.size(); // Pega sempre o próximo sinal, e caso seja o último, pega o primeiro
-    return 0.5 * (sinal[idx] + sinal[proximo]); // Pega o valor do sinal atual e soma com o do próximo, e divide por 2, pra suavizar o sinal
+void drive(std::vector<float>& sinal, float ganho){
+    float anterior = 0.0f;
+    float anterior2 = 0.0f;
+    float grave = 0.0f;
+
+    for (size_t i = 0; i < sinal.size(); i++){
+        // Antes de distorcer o som vamos aplicar um filtro para notas graves
+        grave += 0.03f * (sinal[i] - grave);
+        float x = sinal[i] - grave;
+
+        float distorcido = std::tanh(x * ganho); // Usei a função tanh() pra fazer uma suavização melhor
+        // substituimos o limitador de antes que era a função de suavizar o som, e agora usamos essa função pra
+        // calcular a tangente hiperbolica de um numero real
+        // Basicamente essa função SEMPRE vai retornar um valor entre -1 e 1, o que é exatamente o que precisamos
+        // e isso, além do mais, não corta o som. Resumindo, para o código, ele vai "Achatar" o que passar do limite
+
+
+        anterior += 0.3f * (distorcido - anterior); // Aqui eu usei o 0.3 como filtro pra tirar o chiado do com
+        // isso aqui funciona como um corte de agudos, por conta do 0.3f, ele pega notas a partir de aproximadamente
+        // uns 3mil heartz e faz vezes a nota distorcida menos a nota anterior, assim diminuindo agudos
+
+        anterior2 += 0.35f * (anterior - anterior2); // isso aqui age como um segundo filtro
+
+        sinal[i] = anterior2 * 0.5f; // Esse aqui é como vai ficar o volume final
+    }
 }
 
-void drive(std::vector<float>& sinal, float ganho){
-    // For pra pegar cada amostra do sinal e multiplicar a amostra pelo tanto do ganho, com um suavizador no final, pra não ficar cortado
-    // por que caso se fosse ao invés da função curva_suave(), teriamos que limitar o som entre -1 e 1, assim cortando o som.
-    for (size_t i = 0; i < sinal.size(); i++){
-        sinal[i] *= ganho;
-        sinal[i] = curva_suave(sinal, i);
+void delay(std::vector<float>& amostras, double amostrasporsegundo, double tempo, float feedback, float mix){
+    int amostrasNaFrente = tempo * amostrasporsegundo; // Se o tempo do delay for de 0.5 segundos, vai ficar
+    // 0.5 * 44100 = 22050
+
+    for (size_t i = 0; i + amostrasNaFrente < amostras.size(); i++){
+        amostras[i + amostrasNaFrente] += amostras[i] / mix;
+        if (i > amostrasNaFrente) {
+            return;
+        }
     }
 }
 
@@ -60,9 +85,11 @@ int main() {
     // Aqui na main é como se fosse varios pedais conectados, primeiro conecta o pluck pra gerar o som, depois conecta o drive
     // E por conta que temos nas funcões o "&" no lugar onde colocamos as amostras, meio que isso faz com que a gente mude o
     // valor original da variavel de função pra função, assim funcionando como se fossem pedais conectados.
-    std::vector<float> amostras(44100 * 2, 0.0f);   // 2 segundos
-    pluck(amostras, 44100, 220, 0, 2);               // nota 220 Hz, começa em 0s, dura 2s
-    drive(amostras, 2.0f);         // aplica drive com ganho 2.0
+    std::vector<float> amostras(44100 * 2, 0.0f); // 2 segundos
+    pluck(amostras, 44100, 165, 0, 2); // nota 165 Hz, começa em 0s, dura 2s
+    pluck(amostras, 44100, 110, 0, 2); // Segunda nota para o powerAcord com o mesmo inicio da primeira
+    drive(amostras, 50.0f);         // aplica drive com ganho 2.0
+    delay(amostras, 44100, 0.3, 0.0f, 2.0f);
     escreverWav("pluck.wav", paraInt16(amostras), 44100, 1);
     std::cout << "pluck.wav criado\n";
 }
