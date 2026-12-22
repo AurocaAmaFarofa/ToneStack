@@ -53,7 +53,7 @@ void delay(std::vector<float>& amostras, double amostrasporsegundo, double tempo
     // 0.5 * 44100 = 22050
 
     for (size_t i = 0; i + amostrasNaFrente < amostras.size(); i++){
-        amostras[i + amostrasNaFrente] += amostras[i] / mix;
+        amostras[i + amostrasNaFrente] += amostras[i] * mix;
         if (i > amostrasNaFrente) {
             return;
         }
@@ -200,14 +200,15 @@ void pluck(std::vector<float>& out, double amostrasporsegundo, double frequencia
     double len = std::min(a, b);
 
     int idx = 0;
-
+    
+    // Buffer circular
     for (int i = 0; i < len; i++)
     {
         int proximo = (idx + 1) % periodoInt;
-        float sample = buffer[idx];
+        float sample = buffer[idx]; // valor atual da corda que está a tocar
 
-        buffer[idx] = 0.996 * 0.5 * (sample + buffer[proximo]);
-        out[startIdxInt + i] += sample * 0.3;
+        buffer[idx] = 0.996 * 0.5 * (sample + buffer[proximo]); // suavização do som
+        out[startIdxInt + i] += sample * 0.3; // escreve a saida
         idx = proximo;
     }
 }
