@@ -74,7 +74,7 @@ int main() {
     Estado estado;
 
     ma_device_config config = ma_device_config_init(ma_device_type_playback);
-    config.playback.format = ma_format_f32;  // amostras em float, igual ao seu pluck()
+    config.playback.format = ma_format_f32;  // amostras em float, igual ao pluck()
     config.playback.channels = 1;            // mono
     config.sampleRate = (ma_uint32)TAXA;
     config.dataCallback = callback;
