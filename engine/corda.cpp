@@ -56,7 +56,7 @@ struct Pluck {
     }
 
     float proxima() {
-            // aqui é onde a corda vibra cada passo
+            // aqui é onde a corda vibra cada passo1
             int proximo = (idx + 1) % buffer.size();
             float sample = buffer[idx];
             buffer[idx] = 0.996 * 0.5 * (sample + buffer[proximo]);
