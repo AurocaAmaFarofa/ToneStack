@@ -70,7 +70,8 @@ struct Pluck {
 // A placa de som chama essa função sozinha, várias vezes por segundo.
 // Ela diz: "preciso de `quantidade` amostras, preenche aí em `saida`".
 void callback(ma_device* dispositivo, void* saida, const void* entrada, ma_uint32 quantidade) {
-    Pluck* corda = (Pluck*)dispositivo->pUserData;
+    // Nossa callback precisa receber varias cordas
+    std::vector<Pluck>* cordas = (std::vector<Pluck>*)dispositivo->pUserData;
     float* out = (float*)saida;
 
     for (ma_uint32 i = 0; i < quantidade; i++) {
@@ -124,17 +125,26 @@ void callback(ma_device* dispositivo, void* saida, const void* entrada, ma_uint3
         */
         
     }
+
+    for (Pluck* corda : *cordas){
+        
+    }
 }
 
 int main() {
-    Pluck corda(TAXA, FREQUENCIA);
+    // Pluck corda(TAXA, FREQUENCIA);
+
+    std::vector<Pluck> cordas;
+    cordas.push_back(Pluck(TAXA, 261.63)); // Dó
+    cordas.push_back(Pluck(TAXA, 329.63)); // Mi
+    cordas.push_back(Pluck(TAXA, 392.00)); // Sol
 
     ma_device_config config = ma_device_config_init(ma_device_type_playback);
     config.playback.format = ma_format_f32;  // amostras em float, igual ao pluck()
     config.playback.channels = 1;            // mono
     config.sampleRate = (ma_uint32)TAXA;
     config.dataCallback = callback;
-    config.pUserData = &corda;
+    config.pUserData = &cordas[0];
 
     ma_device dispositivo;
     if (ma_device_init(nullptr, &config, &dispositivo) != MA_SUCCESS) {
@@ -145,12 +155,15 @@ int main() {
     ma_device_start(&dispositivo);
     std::printf("Tocando %.0f Hz por %.0f segundos...\n", FREQUENCIA, DURACAO);
 
-    corda.palhetar();
+    cordas[0].palhetar();
     ma_sleep((ma_uint32)(DURACAO * 1000)); // espera enquanto o callback trabalha sozinho
 
-    corda.palhetar();
+    cordas[1].palhetar();
     ma_sleep((ma_uint32)(DURACAO * 1000)); // sem ele o programa fecha na hora
     //e não da pra escutar a nota
+
+    cordas[2].palhetar();
+    ma_sleep((ma_uint32)(DURACAO * 1000));
 
     ma_device_uninit(&dispositivo);
     std::printf("Pronto.\n");
